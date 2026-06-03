@@ -1,22 +1,58 @@
+// src/router/index.ts
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
-import HomePage from '../views/HomePage.vue'
+import LoginView from '../views/LoginView.vue';
+import HomeView from '../views/HomeView.vue';  // ← Nome correto
+import ProfileView from '../views/ProfileView.vue';
+import MyCollectionView from '../views/MyCollectionView.vue';
+import StatisticsView from '../views/StatisticsView.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    redirect: '/home'
+    redirect: '/login'
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: LoginView
   },
   {
     path: '/home',
     name: 'Home',
-    component: HomePage
+    component: HomeView  // ← Usando HomeView
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: ProfileView
+  },
+  {
+    path: '/my-collection',
+    name: 'MyCollection',
+    component: MyCollectionView
+  },
+  {
+    path: '/statistics',
+    name: 'Statistics',
+    component: StatisticsView
   }
-]
+];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
-})
+});
 
-export default router
+// Guarda de rota
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = localStorage.getItem('currentUser');
+  
+  if (to.path !== '/login' && !isAuthenticated) {
+    next('/login');
+  } else {
+    next();
+  }
+});
+
+export default router;
