@@ -6,6 +6,9 @@ import HomeView from '../views/HomeView.vue';  // ← Nome correto
 import ProfileView from '../views/ProfileView.vue';
 import MyCollectionView from '../views/MyCollectionView.vue';
 import StatisticsView from '../views/StatisticsView.vue';
+import AboutView from '../views/AboutView.vue';
+import TermsOfUseView from '../views/TermsOfUseView.vue';
+import PrivacyPolicyView from '../views/PrivacyPolicyView.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -36,6 +39,21 @@ const routes: Array<RouteRecordRaw> = [
     path: '/statistics',
     name: 'Statistics',
     component: StatisticsView
+  },
+  {
+    path: '/about',
+    name: 'About',
+    component: AboutView
+  },
+  {
+    path: '/terms-of-use',
+    name: 'TermsOfUse',
+    component: TermsOfUseView
+  },
+  {
+    path: '/privacy-policy',
+    name: 'PrivacyPolicy',
+    component: PrivacyPolicyView
   }
 ];
 

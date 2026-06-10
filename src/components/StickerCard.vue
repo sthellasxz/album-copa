@@ -5,6 +5,9 @@
       <ion-badge :color="sticker.collected ? 'success' : 'danger'" class="status-badge">
         {{ sticker.collected ? '✓ Coletada' : '○ Pendente' }}
       </ion-badge>
+      <ion-badge :class="['rarity-badge', `rarity-${sticker.rarity}`]">
+        {{ rarityLabel }}
+      </ion-badge>
     </div>
     <ion-card-header>
       <ion-card-title>{{ sticker.name }}</ion-card-title>
@@ -23,12 +26,18 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonImg, IonBadge, IonButton, IonIcon } from '@ionic/vue';
 import { flagOutline } from 'ionicons/icons';
 import type { Sticker } from '@/types/sticker';
 
-defineProps<{ sticker: Sticker }>();
+const props = defineProps<{ sticker: Sticker }>();
 defineEmits(['toggle']);
+
+const rarityLabel = computed(() => {
+  const labels = { comum: '⬜ Comum', rara: '🔵 Rara', brilhante: '✨ Brilhante' };
+  return labels[props.sticker.rarity];
+});
 </script>
 
 <style scoped>
@@ -52,5 +61,26 @@ defineEmits(['toggle']);
   right: 10px;
   padding: 6px 12px;
   border-radius: 20px;
+}
+.rarity-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.rarity-comum {
+  background: #9e9e9e;
+  color: #fff;
+}
+.rarity-rara {
+  background: #1565c0;
+  color: #fff;
+}
+.rarity-brilhante {
+  background: linear-gradient(135deg, #f9a825, #ff6f00);
+  color: #fff;
 }
 </style>

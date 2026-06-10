@@ -28,6 +28,7 @@ Este é um aplicativo mobile desenvolvido com **Ionic Framework + Vue 3 + TypeSc
 - Visualização de todas as figurinhas disponíveis
 - Cada figurinha contém: foto, nome do jogador, seleção e grupo
 - Status: coletada ou não coletada
+- Tag de raridade: ⬜ Comum, 🔵 Rara, ✨ Brilhante
 - Resumo do álbum mostrando progresso (total/coletadas/pendentes)
 - Barra de progresso percentual
 
@@ -48,6 +49,11 @@ Este é um aplicativo mobile desenvolvido com **Ionic Framework + Vue 3 + TypeSc
 - Pesquisa por nome do jogador
 - Pesquisa por nome da seleção
 - Filtro: Todas / Coletadas / Pendentes
+
+### ℹ️ Sobre o Aplicativo
+- Versão do aplicativo
+- Link para Termos de Uso (tela interna)
+- Link para Política de Privacidade (tela interna)
 
 ### 🧭 Navegação
 - Menu de abas (tabs) para navegação entre telas
@@ -84,7 +90,10 @@ album-copa/
 │ │ ├── HomeView.vue
 │ │ ├── ProfileView.vue
 │ │ ├── MyCollectionView.vue
-│ │ └── StatisticsView.vue
+│ │ ├── StatisticsView.vue
+│ │ ├── AboutView.vue
+│ │ ├── TermsOfUseView.vue
+│ │ └── PrivacyPolicyView.vue
 │ ├── types/ # Interfaces TypeScript
 │ │ ├── user.ts
 │ │ └── sticker.ts

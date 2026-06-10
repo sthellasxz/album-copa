@@ -27,12 +27,10 @@
           <ion-icon :icon="personOutline" />
           <ion-label>Perfil</ion-label>
         </ion-tab-button>
-  
- 
 
-          <ion-tab-button tab="login" href="/login">
-          <ion-icon :icon="personOutline" />
-          <ion-label>login</ion-label>
+        <ion-tab-button tab="about" href="/about">
+          <ion-icon :icon="informationCircleOutline" />
+          <ion-label>Sobre</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -44,7 +42,7 @@
 
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge } from '@ionic/vue';
-import { albumsOutline, archiveOutline, statsChartOutline, personOutline } from 'ionicons/icons';
+import { albumsOutline, archiveOutline, statsChartOutline, personOutline, informationCircleOutline } from 'ionicons/icons';
 import { useAuth } from './composables/useAuth';
 import { useAlbum } from './composables/useAlbum';
 import { watch } from 'vue';

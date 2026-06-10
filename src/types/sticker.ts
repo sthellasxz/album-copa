@@ -1,3 +1,5 @@
+export type Rarity = 'comum' | 'rara' | 'brilhante';
+
 export interface Sticker {
   id: number;
   name: string;
@@ -5,4 +7,5 @@ export interface Sticker {
   photo: string;
   collected: boolean;
   group: string;
+  rarity: Rarity;
 }
