@@ -1,14 +1,20 @@
 // src/router/index.ts
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
-import LoginView from '../views/LoginView.vue';
-import HomeView from '../views/HomeView.vue';  // ← Nome correto
-import ProfileView from '../views/ProfileView.vue';
-import MyCollectionView from '../views/MyCollectionView.vue';
-import StatisticsView from '../views/StatisticsView.vue';
-import AboutView from '../views/AboutView.vue';
-import TermsOfUseView from '../views/TermsOfUseView.vue';
-import PrivacyPolicyView from '../views/PrivacyPolicyView.vue';
+// ← Nome correto
+import ContatoView from '@/views/ContatoView.vue';
+import ContatoListView from '@/views/ContatoListView.vue';
+import LoginView from '@/views/LoginView.vue';
+import RegisterView from '@/views/RegisterView.vue';
+import ResetPasswordView from '@/views/ResetPasswordView.vue';
+import TabsView from '@/views/TabsView.vue';
+import AlbumView from '@/views/AlbumView.vue';
+import ColecaoView from '@/views/ColecaoView.vue';
+import ProfileView from '@/views/ProfileView.vue';
+import AboutView from '@/views/AboutView.vue';
+import TermsOfUseView from '@/views/TermsOfUseView.vue';
+import PrivacyPolicyView from '@/views/PrivacyPolicyView.vue';
+import AchievementsView from '@/views/AchievementsView.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -17,43 +23,73 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/login',
-    name: 'Login',
+    name: 'login',
     component: LoginView
   },
   {
-    path: '/home',
-    name: 'Home',
-    component: HomeView  // ← Usando HomeView
+    path: '/cadastro',
+    name: 'cadastro',
+    component: RegisterView
   },
   {
-    path: '/profile',
-    name: 'Profile',
-    component: ProfileView
+    path: '/recuperar-senha',
+    name: 'recuperar-senha',
+    component: ResetPasswordView
   },
   {
-    path: '/my-collection',
-    name: 'MyCollection',
-    component: MyCollectionView
-  },
-  {
-    path: '/statistics',
-    name: 'Statistics',
-    component: StatisticsView
-  },
-  {
-    path: '/about',
-    name: 'About',
+    path: '/sobre',
+    name: 'sobre',
     component: AboutView
   },
   {
-    path: '/terms-of-use',
-    name: 'TermsOfUse',
+    path: '/termos',
+    name: 'termos',
     component: TermsOfUseView
   },
   {
-    path: '/privacy-policy',
-    name: 'PrivacyPolicy',
+    path: '/privacidade',
+    name: 'privacidade',
     component: PrivacyPolicyView
+  },
+  {
+    path: '/tabs/',
+    component: TabsView,
+    children: [
+      {
+        path: '',
+        redirect: '/tabs/album'
+      },
+      {
+        path: 'album',
+        name: 'album',
+        component: AlbumView
+      },
+      {
+        path: 'colecao',
+        name: 'colecao',
+        component: ColecaoView
+      },
+      {
+        path: 'conquistas',
+        name: 'conquistas',
+        component: AchievementsView
+      },
+      {
+        path: 'conta',
+        name: 'conta',
+        component: ProfileView
+      },
+      {
+        path: 'contato',
+        name: 'contato',
+        component: ContatoView
+      },
+      {
+        path: 'contatolist',
+        name: 'contatolist',
+        component: ContatoListView
+      }
+    ]
   }
 ];
 
@@ -62,11 +98,13 @@ const router = createRouter({
   routes
 });
 
+const rotasPublicas = ['/login', '/cadastro', '/recuperar-senha'];
+
 // Guarda de rota
 router.beforeEach((to, from, next) => {
   const isAuthenticated = localStorage.getItem('currentUser');
-  
-  if (to.path !== '/login' && !isAuthenticated) {
+
+  if (!rotasPublicas.includes(to.path) && !isAuthenticated) {
     next('/login');
   } else {
     next();

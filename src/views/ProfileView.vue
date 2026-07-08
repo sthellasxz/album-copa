@@ -1,54 +1,76 @@
 <template>
   <ion-page>
     <ion-header>
-      <ion-toolbar color="primary">
-        <ion-title>Meu Perfil</ion-title>
+      <ion-toolbar>
+        <ion-title>Minha Conta</ion-title>
       </ion-toolbar>
     </ion-header>
-    
+
     <ion-content class="ion-padding">
-      <div class="profile-header ion-text-center">
-        <ion-avatar class="profile-avatar">
-          <div class="avatar-initials">
-            {{ auth.currentUser?.value?.name?.charAt(0) || 'U' }}
-          </div>
-        </ion-avatar>
-        <h2>{{ auth.currentUser?.value?.name }}</h2>
-        <p>{{ auth.currentUser?.value?.email }}</p>
+      <div class="perfil-card">
+        <ion-icon :icon="personCircleOutline" class="perfil-icon" />
+        <h2>{{ usuario.nome || 'Usuário' }}</h2>
+        <p>{{ usuario.email }}</p>
       </div>
-      
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Estatísticas do Álbum</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <ion-item>
-            <ion-label>Figurinhas coletadas</ion-label>
-            <ion-badge slot="end" color="success">{{ album.collectedCount.value }}</ion-badge>
-          </ion-item>
-          <ion-item>
-            <ion-label>Figurinhas pendentes</ion-label>
-            <ion-badge slot="end" color="danger">{{ album.pendingCount.value }}</ion-badge>
-          </ion-item>
-          <ion-item>
-            <ion-label>Total de figurinhas</ion-label>
-            <ion-badge slot="end" color="primary">{{ album.totalStickers.value }}</ion-badge>
-          </ion-item>
-          <ion-item>
-            <ion-label>Progresso</ion-label>
-            <ion-badge slot="end" color="warning">{{ album.progress.value.toFixed(1) }}%</ion-badge>
-          </ion-item>
-        </ion-card-content>
-      </ion-card>
+
+      <ion-button expand="block" fill="outline" shape="round" router-link="/sobre">Sobre o aplicativo</ion-button>
+      <ion-button expand="block" shape="round" color="danger" class="sair-button" @click="sair">Sair</ion-button>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonBadge, IonAvatar } from '@ionic/vue';
-import { useAuth } from '@/composables/useAuth';
-import { useAlbum } from '@/composables/useAlbum';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonButton, onIonViewWillEnter } from '@ionic/vue';
+import { personCircleOutline } from 'ionicons/icons';
+import { reactive } from 'vue';
+import { useRouter } from 'vue-router';
 
-const auth = useAuth();
-const album = useAlbum();
+const router = useRouter()
+const usuario = reactive({ nome: '', email: '' })
+
+function carregarUsuario() {
+  const dados = localStorage.getItem('currentUser')
+  if (dados) {
+    const atual = JSON.parse(dados)
+    usuario.nome = atual.nome
+    usuario.email = atual.email
+  }
+}
+
+function sair() {
+  localStorage.removeItem('currentUser')
+  router.replace('/login')
+}
+
+onIonViewWillEnter(carregarUsuario)
 </script>
+
+<style scoped>
+.perfil-card {
+  text-align: center;
+  background: var(--ion-item-background);
+  border-radius: 16px;
+  padding: 28px 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  margin-bottom: 20px;
+}
+
+.perfil-icon {
+  font-size: 56px;
+  color: var(--ion-color-primary);
+}
+
+.perfil-card h2 {
+  margin: 10px 0 2px;
+}
+
+.perfil-card p {
+  color: #666;
+  font-size: 13px;
+  margin: 0;
+}
+
+.sair-button {
+  margin-top: 12px;
+}
+</style>

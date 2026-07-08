@@ -1,8 +1,11 @@
 // src/main.ts
 import { createApp } from 'vue';
 import { IonicVue } from '@ionic/vue';
+import { defineCustomElements } from 'jeep-sqlite/loader';
 import App from './App.vue';
 import router from './router';
+
+defineCustomElements(window);
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/vue/css/core.css';
