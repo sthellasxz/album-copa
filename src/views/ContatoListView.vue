@@ -12,7 +12,7 @@
   </ion-page>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import ContatoList from '@/components/ContatoList.vue';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonPage} from '@ionic/vue';
 </script>

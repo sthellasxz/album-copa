@@ -19,7 +19,7 @@
       <ion-searchbar
         v-model="busca"
         placeholder="Buscar por jogador ou seleção"
-        debounce="300"
+        :debounce="300"
         @ionInput="carregar"
       />
 
