@@ -90,19 +90,25 @@ async function cadastrar() {
         return
     }
 
-    const existente = await findusuarioByEmail(form.email)
-    if (existente.length > 0) {
-        errors.email = 'Este email ja esta cadastrado'
+    try {
+        const existente = await findusuarioByEmail(form.email)
+        if (existente.length > 0) {
+            errors.email = 'Este email ja esta cadastrado'
+            toast.show = true
+            toast.message = 'este email ja esta cadastrado'
+            return
+        }
+
+        await addUsuario(form.nome, form.email, form.senha)
+
         toast.show = true
-        toast.message = 'este email ja esta cadastrado'
-        return
+        toast.message = 'cadastro realizado com sucesso'
+        router.push('/login')
+    } catch (erro: any) {
+        console.error('Erro ao cadastrar usuario', erro)
+        toast.show = true
+        toast.message = 'Erro no banco: ' + (erro?.message || erro)
     }
-
-    await addUsuario(form.nome, form.email, form.senha)
-
-    toast.show = true
-    toast.message = 'cadastro realizado com sucesso'
-    router.push('/login')
 }
 </script>
 

@@ -65,16 +65,22 @@ async function entrar() {
         return
     }
 
-    const resultado = await realizarlogin(form.email, form.senha)
+    try {
+        const resultado = await realizarlogin(form.email, form.senha)
 
-    if (resultado.length === 0) {
+        if (resultado.length === 0) {
+            toast.show = true
+            toast.message = 'email ou senha invalidos'
+            return
+        }
+
+        localStorage.setItem('currentUser', JSON.stringify(resultado[0]))
+        router.push('/tabs/album')
+    } catch (erro: any) {
+        console.error('Erro ao fazer login', erro)
         toast.show = true
-        toast.message = 'email ou senha invalidos'
-        return
+        toast.message = 'Erro no banco: ' + (erro?.message || erro)
     }
-
-    localStorage.setItem('currentUser', JSON.stringify(resultado[0]))
-    router.push('/tabs/album')
 }
 </script>
 
