@@ -35,6 +35,15 @@
         </ion-segment-button>
       </ion-segment>
 
+      <ion-chip
+        :color="apenasFavoritas ? 'warning' : 'medium'"
+        :outline="!apenasFavoritas"
+        @click="alternarFiltroFavoritas"
+      >
+        <ion-icon :icon="apenasFavoritas ? star : starOutline" />
+        <ion-label>Somente favoritas</ion-label>
+      </ion-chip>
+
       <ion-list class="figurinha-list">
         <template v-if="figurinhas.length">
           <ion-item v-for="f in figurinhas" :key="f.id" class="figurinha-item">
@@ -48,6 +57,9 @@
               <p>{{ f.selecao }}<span v-if="f.grupo"> · Grupo {{ f.grupo }}</span></p>
             </ion-label>
             <ion-badge :color="corRaridade(f.raridade)" slot="end">{{ f.raridade }}</ion-badge>
+            <ion-button fill="clear" slot="end" @click="alternarFavorito(f)">
+              <ion-icon :icon="f.favorite ? heart : heartOutline" :color="f.favorite ? 'danger' : 'medium'" slot="icon-only" />
+            </ion-button>
           </ion-item>
         </template>
         <ion-item v-else>
@@ -59,12 +71,14 @@
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel, IonSearchbar, IonSegment, IonSegmentButton, IonList, IonCheckbox, IonBadge, IonProgressBar } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel, IonSearchbar, IonSegment, IonSegmentButton, IonList, IonCheckbox, IonBadge, IonProgressBar, IonChip, IonIcon, IonButton } from '@ionic/vue';
 import { onMounted, reactive, ref, computed } from 'vue';
-import { listFigurinhas, toggleColetada, resumoAlbum, recalcularConquistas } from '@/services/database';
+import { star, starOutline, heart, heartOutline } from 'ionicons/icons';
+import { listFigurinhas, toggleColetada, toggleFavorito, resumoAlbum, recalcularConquistas } from '@/services/database';
 
 const busca = ref('')
 const status = ref<'todas' | 'coletadas' | 'pendentes'>('todas')
+const apenasFavoritas = ref(false)
 const figurinhas = ref<any[]>([])
 const resumo = reactive({ total: 0, coletadas: 0, pendentes: 0 })
 
@@ -78,8 +92,13 @@ async function carregarResumo() {
 }
 
 async function carregar() {
-  figurinhas.value = await listFigurinhas(busca.value, status.value)
+  figurinhas.value = await listFigurinhas(busca.value, status.value, apenasFavoritas.value)
   await carregarResumo()
+}
+
+function alternarFiltroFavoritas() {
+  apenasFavoritas.value = !apenasFavoritas.value
+  carregar()
 }
 
 async function alternarColetada(figurinha: any, coletada: boolean) {
@@ -91,6 +110,11 @@ async function alternarColetada(figurinha: any, coletada: boolean) {
     const usuario = JSON.parse(dados)
     await recalcularConquistas(usuario.id)
   }
+}
+
+async function alternarFavorito(figurinha: any) {
+  await toggleFavorito(figurinha.id, !figurinha.favorite)
+  await carregar()
 }
 
 function corRaridade(raridade: string) {
@@ -111,6 +135,10 @@ onMounted(() => {
   padding: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   margin-bottom: 16px;
+}
+
+ion-chip {
+  margin: 10px 0 0;
 }
 
 .resumo-linha {

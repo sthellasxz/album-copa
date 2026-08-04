@@ -15,6 +15,7 @@ import AboutView from '@/views/AboutView.vue';
 import TermsOfUseView from '@/views/TermsOfUseView.vue';
 import PrivacyPolicyView from '@/views/PrivacyPolicyView.vue';
 import AchievementsView from '@/views/AchievementsView.vue';
+import EstatisticasView from '@/views/EstatisticasView.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -73,6 +74,11 @@ const routes: Array<RouteRecordRaw> = [
         path: 'conquistas',
         name: 'conquistas',
         component: AchievementsView
+      },
+      {
+        path: 'estatisticas',
+        name: 'estatisticas',
+        component: EstatisticasView
       },
       {
         path: 'conta',

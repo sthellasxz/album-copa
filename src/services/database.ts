@@ -1,16 +1,27 @@
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { Capacitor } from '@capacitor/core';
 
-const dbName = 'appdata' // variavel que nao pode ser modificada 
+const dbName = 'appdata' // variavel que nao pode ser modificada
 let db: SQLiteDBConnection | null = null// variavel que pode ser modificada
-let initialized = false // variavel feita pra quando carregar o banco nao ter carregado 
+let initialized = false // variavel feita pra quando carregar o banco nao ter carregado
+let initPromise: Promise<void> | null = null // trava a inicializacao pra nao rodar duas vezes em paralelo
 const sqliteConnection = new SQLiteConnection(CapacitorSQLite)
 
 async function ensureDatabase() {
-    if (initialized && db) {         // se o banco ja ta inicializado ele so retorna e nn executa as tabelas pq ja ta carregado 
+    if (initialized && db) {         // se o banco ja ta inicializado ele so retorna e nn executa as tabelas pq ja ta carregado
         return
     }
-    
+
+    if (!initPromise) {
+        initPromise = initDatabaseInternal().finally(() => {
+            initPromise = null
+        })
+    }
+
+    await initPromise
+}
+
+async function initDatabaseInternal() {
     if (!db) {
         if (Capacitor.getPlatform() === 'web') {
             await sqliteConnection.initWebStore() // necessario pro jeep-sqlite funcionar no navegador
@@ -43,10 +54,14 @@ async function ensureDatabase() {
                 selecao TEXT NOT NULL,
                 grupo TEXT,
                 raridade TEXT NOT NULL DEFAULT 'comum',
-                coletada INTEGER NOT NULL DEFAULT 0
+                coletada INTEGER NOT NULL DEFAULT 0,
+                favorite INTEGER NOT NULL DEFAULT 0,
+                collected_at DATETIME
                 );`,
 
     )
+
+    await migrarColunasFigurinha()
 
     await db.execute( `CREATE TABLE IF NOT EXISTS conquista (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,6 +87,18 @@ async function ensureDatabase() {
     await seedFigurinhas()
     await seedConquistas()
     initialized = true
+}
+
+async function migrarColunasFigurinha() {
+    const info = await db!.query(`PRAGMA table_info(figurinha);`)
+    const colunas = (info.values || []).map((c: any) => c.name)
+
+    if (!colunas.includes('favorite')) {
+        await db!.execute(`ALTER TABLE figurinha ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;`)
+    }
+    if (!colunas.includes('collected_at')) {
+        await db!.execute(`ALTER TABLE figurinha ADD COLUMN collected_at DATETIME;`)
+    }
 }
 
 async function seedFigurinhas() {
@@ -333,7 +360,7 @@ export async function listContatos() {
 
 }
 
-export async function listFigurinhas(busca: string, status: 'todas' | 'coletadas' | 'pendentes') {
+export async function listFigurinhas(busca: string, status: 'todas' | 'coletadas' | 'pendentes', apenasFavoritas = false) {
     await ensureDatabase()
     let query = `SELECT * FROM figurinha WHERE 1=1`
     const params: any[] = []
@@ -349,16 +376,98 @@ export async function listFigurinhas(busca: string, status: 'todas' | 'coletadas
         query += ` AND coletada = 0`
     }
 
+    if (apenasFavoritas) {
+        query += ` AND favorite = 1`
+    }
+
     query += ` ORDER BY selecao, jogador`
 
     const result = await getDb().query(query, params)
     return result.values || []
 }
 
+export async function toggleFavorito(id: number, favorito: boolean) {
+    await ensureDatabase()
+    const query = `UPDATE figurinha SET favorite = ? WHERE id = ?;`
+    await getDb().run(query, [favorito ? 1 : 0, id])
+}
+
+export async function listUltimasColetas(ordem: 'recentes' | 'antigas' = 'recentes', limite = 10) {
+    await ensureDatabase()
+    const direcao = ordem === 'recentes' ? 'DESC' : 'ASC'
+    const query = `SELECT * FROM figurinha WHERE coletada = 1 AND collected_at IS NOT NULL ORDER BY collected_at ${direcao} LIMIT ${limite};`
+    const result = await getDb().query(query)
+    return result.values || []
+}
+
+export async function obterEstatisticas() {
+    await ensureDatabase()
+    const total = await getDb().query(`SELECT COUNT(*) as total FROM figurinha;`)
+    const coletadas = await getDb().query(`SELECT COUNT(*) as total FROM figurinha WHERE coletada = 1;`)
+    const raras = await getDb().query(`SELECT COUNT(*) as total FROM figurinha WHERE coletada = 1 AND raridade = 'rara';`)
+    const brilhantes = await getDb().query(`SELECT COUNT(*) as total FROM figurinha WHERE coletada = 1 AND raridade = 'brilhante';`)
+
+    const totalCadastradas = total.values?.[0]?.total ?? 0
+    const totalColetadas = coletadas.values?.[0]?.total ?? 0
+
+    return {
+        totalCadastradas,
+        totalColetadas,
+        totalFaltantes: totalCadastradas - totalColetadas,
+        totalRaras: raras.values?.[0]?.total ?? 0,
+        totalBrilhantes: brilhantes.values?.[0]?.total ?? 0,
+        percentual: totalCadastradas ? (totalColetadas / totalCadastradas) * 100 : 0
+    }
+}
+
+const PONTOS_POR_RARIDADE: Record<string, number> = { comum: 1, rara: 5, brilhante: 10 }
+
+const NIVEIS_RANKING = [
+    { nome: 'Bronze', min: 0 },
+    { nome: 'Prata', min: 101 },
+    { nome: 'Ouro', min: 251 },
+    { nome: 'Diamante', min: 501 },
+]
+
+export async function obterRanking() {
+    await ensureDatabase()
+    const result = await getDb().query(`SELECT raridade, COUNT(*) as total FROM figurinha WHERE coletada = 1 GROUP BY raridade;`)
+
+    let pontos = 0
+    for (const linha of result.values || []) {
+        pontos += (PONTOS_POR_RARIDADE[linha.raridade] || 0) * linha.total
+    }
+
+    let nivelAtualIndex = 0
+    for (let i = 0; i < NIVEIS_RANKING.length; i++) {
+        if (pontos >= NIVEIS_RANKING[i].min) {
+            nivelAtualIndex = i
+        }
+    }
+
+    const nivelAtual = NIVEIS_RANKING[nivelAtualIndex]
+    const proximoNivel = NIVEIS_RANKING[nivelAtualIndex + 1] || null
+    const progresso = proximoNivel
+        ? (pontos - nivelAtual.min) / (proximoNivel.min - nivelAtual.min)
+        : 1
+
+    return {
+        pontos,
+        nivel: nivelAtual.nome,
+        proximoNivel: proximoNivel?.nome ?? null,
+        progresso: Math.min(Math.max(progresso, 0), 1)
+    }
+}
+
 export async function toggleColetada(id: number, coletada: boolean) {
     await ensureDatabase()
-    const query = `UPDATE figurinha SET coletada = ? WHERE id = ?;`
-    await getDb().run(query, [coletada ? 1 : 0, id])
+    if (coletada) {
+        const query = `UPDATE figurinha SET coletada = 1, collected_at = ? WHERE id = ?;`
+        await getDb().run(query, [new Date().toISOString(), id])
+    } else {
+        const query = `UPDATE figurinha SET coletada = 0, collected_at = NULL WHERE id = ?;`
+        await getDb().run(query, [id])
+    }
 }
 
 export async function deleteFigurinhaById(id: number) {

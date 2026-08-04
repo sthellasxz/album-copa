@@ -19,6 +19,11 @@
           <ion-label>Conquistas</ion-label>
         </ion-tab-button>
 
+        <ion-tab-button tab="estatisticas" href="/tabs/estatisticas">
+          <ion-icon :icon="statsChartOutline" />
+          <ion-label>Estatísticas</ion-label>
+        </ion-tab-button>
+
         <ion-tab-button tab="conta" href="/tabs/conta">
           <ion-icon :icon="personCircleOutline" />
           <ion-label>Conta</ion-label>
@@ -30,5 +35,5 @@
 
 <script setup lang="ts">
 import { IonPage, IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonRouterOutlet } from '@ionic/vue';
-import { albumsOutline, checkmarkDoneOutline, personCircleOutline, trophyOutline } from 'ionicons/icons';
+import { albumsOutline, checkmarkDoneOutline, personCircleOutline, trophyOutline, statsChartOutline } from 'ionicons/icons';
 </script>
